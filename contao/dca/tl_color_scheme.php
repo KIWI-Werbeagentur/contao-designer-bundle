@@ -46,7 +46,7 @@ $GLOBALS['TL_DCA']['tl_color_scheme'] = [
             'delete' => [
                 'href' => 'act=delete',
                 'icon' => 'delete.svg',
-                'attributes' => 'onclick="if(!confirm(\'' . ($GLOBALS['TL_LANG']['MSC']['deleteColorConfirm'] ?? null) . '\'))return false;Backend.getScrollOffset()"',
+                'attributes' => 'data-action="contao--scroll-offset#store" onclick="if(!confirm(\'' . ($GLOBALS['TL_LANG']['MSC']['deleteColorConfirm'] ?? null) . '\'))return false"',
             ],
         ],
     ],
