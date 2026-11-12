@@ -219,7 +219,7 @@ $GLOBALS['TL_DCA']['headline']['fields'] = [
         'options' => &$GLOBALS['design']['headlineClass'],
         'reference' => &$GLOBALS['TL_LANG']['design']['headlineClass']['options'],
         'eval' => ['includeBlankOption' => true, 'tl_class' => 'w50'],
-        'sql' => ['name' => 'headlineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'customSchemaOptions' => ['collation' => 'ascii_bin']]
+        'sql' => ['name' => 'headlineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'platformOptions' => ['collation' => 'ascii_bin']]
     ],
     'subline' => [
         'label' => &$GLOBALS['TL_LANG']['design']['subline'],

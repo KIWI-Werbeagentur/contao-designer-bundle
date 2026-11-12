@@ -38,7 +38,7 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['sectionHeadlineClass'] = array_merge
     $GLOBALS['TL_DCA']['headline']['fields']['headlineClass'],
     [
         'label' => &$GLOBALS['TL_LANG']['design']['sectionHeadlineClass'],
-        'sql' => ['name' => 'sectionHeadlineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'customSchemaOptions' => ['collation' => 'ascii_bin']],
+        'sql' => ['name' => 'sectionHeadlineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'platformOptions' => ['collation' => 'ascii_bin']],
     ]
 );
 
