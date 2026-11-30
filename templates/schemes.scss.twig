@@ -7,7 +7,12 @@ $schemes: (
   {%  for scheme in schemes %}
         "{{scheme.alias}}": (
         {% for prop in props  %}
-                "{{ prop }}": {% if scheme[prop] ?? 0 %}{% if scheme[prop ~ 'Brightness'] %}{{ 'change-color($' }}{{ getColorVar(scheme[prop]) }}{{ ', $lightness:' }}{{ scheme[prop ~ 'Brightness'] }}{{ '%)' }}{% else %}{{ '$' }}{{ getColorVar(scheme[prop]) }}{% endif %}{% else %} inherit {% endif %},
+                {#- Colours as CSS variables (--color-*), so colours overridden for a page (tl_page.colorOverrides)
+                    take effect; adjusted brightness/opacity as CSS relative colour of that variable #}
+                {%- set brightness = scheme[prop ~ 'Brightness'] ?? '' -%}
+                {%- set opacity = scheme[prop ~ 'Opacity'] ?? '' -%}
+                {%- set color = (scheme[prop] ?? 0) ? 'var(--color-' ~ getColorVar(scheme[prop]) ~ ')' : '' %}
+                "{{ prop }}": {% if not color %} inherit {% elseif brightness or opacity is not same as('') %}unquote("hsl(from {{ color }} h s {{ brightness ? brightness ~ '%' : 'l' }} / {{ opacity is not same as('') ? opacity / 100 : 'alpha' }})"){% else %}{{ color }}{% endif %},
         {% endfor %}
         ),
   {% endfor %}

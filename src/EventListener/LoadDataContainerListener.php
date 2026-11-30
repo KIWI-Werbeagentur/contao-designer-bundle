@@ -28,6 +28,22 @@ class LoadDataContainerListener
                 'backend.css',
                 'kiwi_designer',
             ), '/');
+
+            // colours of the palette overridden for a page (ColorOverridesWidget)
+            if ($strTable === 'tl_page') {
+                $GLOBALS['TL_JAVASCRIPT']['kiwi-designer-color-overrides'] = trim($this->packages->getUrl(
+                    'backend-color-overrides.js',
+                    'kiwi_designer',
+                ), '/');
+            }
+
+            // brightness sliders of the colour schemes (ColorBrightnessWidget)
+            if ($strTable === 'tl_color_scheme') {
+                $GLOBALS['TL_JAVASCRIPT']['kiwi-designer-brightness'] = trim($this->packages->getUrl(
+                    'backend-brightness.js',
+                    'kiwi_designer',
+                ), '/');
+            }
         }
 
         // tl_color_scheme has a "headline" field that is a color picker, not a headline text
