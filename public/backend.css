@@ -26,3 +26,230 @@
 .responsive-widget__item:has(input[type="checkbox"][name*="-backgroundBlur"]:not(:checked)) [id^="ctrl_"][id*="-backgroundBrightness"] + .tl_help {
   display: none;
 }
+
+/* Colours of the colour schemes with their brightness and opacity (ColorBrightnessWidget,
+   backend-brightness.js), in the colours of the Contao back end (its CSS variables, so also in dark mode): on
+   top the colour as a dropdown, below it the two sliders (light grey track filled in medium grey up to the
+   thumb, white thumb), each with its caption and value below it, below them the resulting colour (swatch on a
+   checkerboard) and on the right a small reset button. A value is light grey while it is
+   the one of the colour (nothing stored) and as usual once it differs (.is-adjusted, only then it is stored),
+   plus a marker at the original value (--initial) */
+.designer-color {
+    --brightness-thumb: 16px;
+    /* medium grey between the grey text and the border of the form fields */
+    --brightness-accent: color-mix(in srgb, var(--gray, #747476) 50%, var(--form-border, #bbbbbd));
+    --designer-swatch: 24px;
+    --designer-checker: repeating-conic-gradient(var(--form-border, #bbbbbd) 0 25%, var(--form-bg, #fff) 0 50%) 0 0 / 8px 8px;
+}
+
+.designer-color__adjust {
+    display: grid;
+    gap: 2px;
+    margin-top: 10px;
+}
+
+.designer-color__result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.designer-color__reset {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gray, #747476);
+    font-size: .75rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.designer-color__reset:hover {
+    color: var(--text, inherit);
+}
+
+.designer-color__reset:disabled {
+    color: var(--form-text-disabled, #bbbbbd);
+    text-decoration: none;
+    cursor: default;
+}
+
+.designer-color__reset:focus-visible {
+    outline: none;
+    border-radius: 2px;
+    box-shadow: 0 0 0 3px var(--info-bg, rgb(0 100 148 / .15));
+}
+
+.designer-color__swatch {
+    width: var(--designer-swatch);
+    height: var(--designer-swatch);
+    box-sizing: border-box;
+    border: 1px solid var(--form-border, #bbbbbd);
+    border-radius: var(--border-radius, .375rem);
+    background: linear-gradient(var(--swatch-color, transparent), var(--swatch-color, transparent)), var(--designer-checker);
+}
+
+.designer-color__track {
+    position: relative;
+    display: block;
+}
+
+.designer-color__value + .designer-color__track {
+    margin-top: 6px;
+}
+
+.designer-color__slider {
+    display: block;
+    width: 100%;
+    height: var(--brightness-thumb);
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    cursor: pointer;
+}
+
+.designer-color__slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--brightness-accent) var(--value, 0%), var(--form-border, #bbbbbd) var(--value, 0%));
+}
+
+.designer-color__slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--brightness-accent) var(--value, 0%), var(--form-border, #bbbbbd) var(--value, 0%));
+}
+
+.designer-color__slider::-webkit-slider-thumb {
+    width: var(--brightness-thumb);
+    height: var(--brightness-thumb);
+    margin-top: calc((4px - var(--brightness-thumb)) / 2);
+    border: 1px solid var(--brightness-accent);
+    border-radius: 50%;
+    background: var(--form-bg, #fff);
+    appearance: none;
+}
+
+.designer-color__slider::-moz-range-thumb {
+    width: var(--brightness-thumb);
+    height: var(--brightness-thumb);
+    box-sizing: border-box;
+    border: 1px solid var(--brightness-accent);
+    border-radius: 50%;
+    background: var(--form-bg, #fff);
+}
+
+.designer-color__slider:focus-visible {
+    outline: none;
+}
+
+.designer-color__slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px var(--info-bg, rgb(0 100 148 / .15));
+}
+
+.designer-color__slider:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px var(--info-bg, rgb(0 100 148 / .15));
+}
+
+/* original value of the colour; the thumb's centre runs from half a thumb to 100 % minus half a thumb */
+.designer-color__marker {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: calc(var(--brightness-thumb) / 2 + (100% - var(--brightness-thumb)) * var(--initial, 0) / 100);
+    width: 2px;
+    height: 12px;
+    border-radius: 1px;
+    background: var(--gray, #747476);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.designer-color__track.is-adjusted .designer-color__marker {
+    display: block;
+}
+
+.designer-color__value {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.designer-color__value:not(.is-adjusted) {
+    color: var(--form-text-disabled, #bbbbbd);
+}
+
+/* space below each colour */
+.widget:has(> .designer-color) {
+    margin-bottom: 16px;
+}
+
+/* Colours of the palette overridden for a page (ColorOverridesWidget, backend-color-overrides.js): one row
+   per colour - swatch with the native picker over it, name and variable, hex field; the swatch shows the
+   overridden colour or, while the field is empty, the inherited/global one (placeholder), on a checkerboard */
+.designer-overrides {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px 30px;
+    margin-top: 6px;
+}
+
+.designer-overrides__row {
+    display: grid;
+    grid-template-columns: 24px 1fr 96px;
+    align-items: center;
+    gap: 10px;
+}
+
+.designer-overrides__swatch {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid var(--form-border, #bbbbbd);
+    border-radius: var(--border-radius, .375rem);
+    background: linear-gradient(var(--override-color, transparent), var(--override-color, transparent)), repeating-conic-gradient(var(--form-border, #bbbbbd) 0 25%, var(--form-bg, #fff) 0 50%) 0 0 / 8px 8px;
+}
+
+.designer-overrides__swatch:hover {
+    border-color: var(--gray, #747476);
+}
+
+/* native picker invisible over the swatch: a click on the swatch opens it */
+.designer-overrides__swatch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.designer-overrides__label {
+    overflow-wrap: anywhere;
+}
+
+.designer-overrides__row:not(.is-set) .designer-overrides__label {
+    color: var(--gray, #747476);
+}
+
+.designer-overrides .designer-overrides__input {
+    width: 100%;
+    font-family: monospace;
+}
+
+.designer-overrides__row.is-invalid .designer-overrides__input {
+    border-color: var(--red, #c33);
+}
+
+
+.designer-overrides .designer-overrides__input::placeholder {
+    color: var(--form-text-disabled, #bbbbbd);
+    opacity: 1;
+}

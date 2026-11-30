@@ -86,31 +86,34 @@ $GLOBALS['TL_DCA']['tl_color_scheme'] = [
 
 $arrFields = [];
 \Contao\System::loadLanguageFile('design');
+\Contao\System::loadLanguageFile('tl_color_scheme');
 foreach ($GLOBALS['scheme']['fields'] ?? [] as $strField) {
+    // Colour with its brightness and opacity in one widget (ColorBrightnessWidget): dropdown with colour
+    // icons, below it sliders for the brightness (HSL lightness 0-100 %) and the opacity (0-100 %), which start at
+    // the lightness and opacity of the colour and follow it
     $GLOBALS['TL_DCA']['tl_color_scheme']['fields'][$strField] = [
         'label' => &$GLOBALS['TL_LANG']['design']['scheme'][$strField],
-        'inputType' => 'iconedSelect',
+        'inputType' => 'designerColorBrightness',
         'options_callback' => [ColorListener::class, 'getCategoryOptions'],
         'icon_callback' => [ColorListener::class, 'getIcons'],
+        'save_callback' => [[ColorSchemeListener::class, 'saveColorBrightness']],
         'eval' => ['tl_class' => 'w25', 'mandatory' => true],
         'sql' => "varchar(35) NOT NULL default ''"
     ];
 
+    // Brightness of the colour, edited in the widget of the colour and stored with it; empty while it is
+    // the lightness of the colour (colour used unchanged)
     $GLOBALS['TL_DCA']['tl_color_scheme']['fields'][$strField . "Brightness"] = [
-        'inputType' => 'select',
-        'options_callback' => function () {
-            $arrOptions = [];
-            for ($i = 0; $i <= 20; $i++) {
-                $arrOptions[] = $i * 5;
-            }
-            return $arrOptions;
-        },
-        'eval' => ['tl_class' => 'w25', 'includeBlankOption' => true],
+        'sql' => "varchar(35) NOT NULL default ''"
+    ];
+
+    // Opacity of the colour (0-100 %), edited in the widget of the colour as well; empty while it is the
+    // opacity of the colour
+    $GLOBALS['TL_DCA']['tl_color_scheme']['fields'][$strField . "Opacity"] = [
         'sql' => "varchar(35) NOT NULL default ''"
     ];
 
     $arrFields[] = $strField;
-    $arrFields[] = $strField . "Brightness";
 }
 
 PaletteManipulatorExtended::create()

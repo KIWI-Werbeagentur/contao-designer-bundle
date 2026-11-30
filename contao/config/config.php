@@ -3,6 +3,8 @@
 use Kiwi\Contao\DesignerBundle\Models\ColorSchemeCategoryModel;
 use Kiwi\Contao\DesignerBundle\Models\ColorSchemeModel;
 use Kiwi\Contao\DesignerBundle\Models\ColorModel;
+use Kiwi\Contao\DesignerBundle\Widget\ColorBrightnessWidget;
+use Kiwi\Contao\DesignerBundle\Widget\ColorOverridesWidget;
 
 $GLOBALS['design']['ctaDesign'] = [
     'btn' => 'btn btn-{{ctaColor}}',
@@ -52,6 +54,9 @@ $GLOBALS['BE_MOD']['design']['color'] = [
 $GLOBALS['BE_MOD']['design']['color_scheme'] = [
     'tables' => ['tl_color_scheme'],
 ];
+
+$GLOBALS['BE_FFL']['designerColorBrightness'] = ColorBrightnessWidget::class;
+$GLOBALS['BE_FFL']['designerColorOverrides'] = ColorOverridesWidget::class;
 
 $GLOBALS['TL_MODELS']['tl_color'] = ColorModel::class;
 $GLOBALS['TL_MODELS']['tl_color_scheme'] = ColorSchemeModel::class;

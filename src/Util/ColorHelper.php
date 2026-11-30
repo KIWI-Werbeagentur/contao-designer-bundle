@@ -171,6 +171,84 @@ class ColorHelper
     }
 
     /**
+     * Colour value (hex with 3, 4, 6 or 8 digits, with or without "#", or an HTML colour name) as "#rrggbb"
+     * (alpha dropped). Null if the value cannot be read.
+     */
+    public static function getHex(?string $value): ?string
+    {
+        $color = strtolower(trim((string) $value));
+        $hex = ltrim(static::$arrHtmlColors[$color] ?? $color, '#');
+
+        if (!preg_match('/^(?:[a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})$/', $hex)) {
+            return null;
+        }
+
+        if (\strlen($hex) <= 4) {
+            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+        }
+
+        return '#'.substr($hex, 0, 6);
+    }
+
+    /**
+     * HSL lightness of a colour value (see getHex()) in percent, rounded - the scale of the brightness
+     * fields of the colour schemes, which are written as change-color($color, $lightness: …%). Null if
+     * the value cannot be read.
+     */
+    public static function getLightness(?string $value): ?int
+    {
+        if (null === ($hex = static::getHex($value))) {
+            return null;
+        }
+
+        $channels = array_map(static fn (string $c): float => hexdec($c) / 255, str_split(substr($hex, 1), 2));
+
+        return (int) round((max($channels) + min($channels)) / 2 * 100);
+    }
+
+    /**
+     * Opacity of a colour value (see getHex(): the alpha of a hex value with 4 or 8 digits) in percent,
+     * rounded - the scale of the opacity fields of the colour schemes, which are written as
+     * change-color($color, $alpha: …). 100 without alpha, null if the value cannot be read.
+     */
+    public static function getOpacity(?string $value): ?int
+    {
+        if (null === static::getHex($value)) {
+            return null;
+        }
+
+        $color = strtolower(trim((string) $value));
+        $hex = ltrim(static::$arrHtmlColors[$color] ?? $color, '#');
+
+        return match (\strlen($hex)) {
+            4 => (int) round(hexdec($hex[3].$hex[3]) / 255 * 100),
+            8 => (int) round(hexdec(substr($hex, 6, 2)) / 255 * 100),
+            default => 100,
+        };
+    }
+
+    /**
+     * Every colour by its id with its hex value, lightness and opacity (see getHex(), getLightness(),
+     * getOpacity()), e.g. for the brightness and opacity sliders of the colour schemes.
+     *
+     * @return array<int, array{0: string, 1: int, 2: int}>
+     */
+    public static function getColorMap(): array
+    {
+        $arrMap = [];
+
+        foreach (ColorModel::findAll() ?? [] as $objColor) {
+            $strHex = static::getHex($objColor->value);
+
+            if (null !== $strHex) {
+                $arrMap[(int) $objColor->id] = [$strHex, static::getLightness($strHex), static::getOpacity($objColor->value)];
+            }
+        }
+
+        return $arrMap;
+    }
+
+    /**
      * @param iterable|ColorModel[] $colorCollection
      * @return string
      */

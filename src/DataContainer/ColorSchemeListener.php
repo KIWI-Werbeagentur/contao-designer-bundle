@@ -5,10 +5,12 @@ namespace Kiwi\Contao\DesignerBundle\DataContainer;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
 use Contao\Database;
 use Contao\DataContainer;
+use Contao\Input;
 use Contao\Message;
 use Contao\System;
 use Kiwi\Contao\DesignerBundle\Models\ColorSchemeModel;
 use Kiwi\Contao\DesignerBundle\Service\SchemesFileRegenerator;
+use Kiwi\Contao\DesignerBundle\Util\ColorHelper;
 use Symfony\Component\Filesystem\Exception\IOException;
 
 class ColorSchemeListener
@@ -40,6 +42,41 @@ class ColorSchemeListener
     public function getSchemes()
     {
         return ["inherit" => &$GLOBALS['TL_LANG']['design']['scheme']['inherit']] + (ColorSchemeModel::findAll()?->fetchEach('title') ?? []);
+    }
+
+    /**
+     * Colour with brightness and opacity (ColorBrightnessWidget): stores the posted brightness and opacity of
+     * the colour in "{field}Brightness" and "{field}Opacity". If they are the lightness and opacity of the
+     * colour, nothing is stored, so the colour is used as it is (change-color() with a rounded value would
+     * shift it slightly).
+     */
+    public function saveColorBrightness($varValue, DataContainer $objDca)
+    {
+        $arrColor = ColorHelper::getColorMap()[(int) $varValue] ?? null;
+        $arrRecord = $objDca->getCurrentRecord() ?? [];
+
+        foreach (['Brightness' => 1, 'Opacity' => 2] as $strSuffix => $intIndex) {
+            $strField = $objDca->field . $strSuffix;
+
+            // column not there yet (e.g. opacity before contao:migrate): nothing to store
+            if (!Database::getInstance()->fieldExists($strField, $objDca->table)) {
+                continue;
+            }
+
+            $strInput = trim((string) Input::post($strField));
+
+            if ('' !== $strInput && null !== $arrColor && (int) $strInput === $arrColor[$intIndex]) {
+                $strInput = '';
+            }
+
+            if ($strInput !== (string) ($arrRecord[$strField] ?? '')) {
+                Database::getInstance()
+                    ->prepare("UPDATE {$objDca->table} SET `$strField`=? WHERE id=?")
+                    ->execute($strInput, $objDca->id);
+            }
+        }
+
+        return $varValue;
     }
 
     public function generateSchemesScss(?DataContainer $objDca = null, ?int $undoId = null): void
