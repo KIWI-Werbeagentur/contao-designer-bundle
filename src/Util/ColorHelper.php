@@ -171,23 +171,99 @@ class ColorHelper
     }
 
     /**
-     * Colour value (hex with 3, 4, 6 or 8 digits, with or without "#", or an HTML colour name) as "#rrggbb"
-     * (alpha dropped). Null if the value cannot be read.
+     * Colour value (hex with 3, 4, 6 or 8 digits, with or without "#", rgb()/rgba() or an HTML colour name) as
+     * "#rrggbb" (alpha dropped). Null if the value cannot be read.
      */
     public static function getHex(?string $value): ?string
+    {
+        if (null === ($rgba = static::getRgba($value))) {
+            return null;
+        }
+
+        return vsprintf('#%02x%02x%02x', \array_slice($rgba, 0, 3));
+    }
+
+    /**
+     * Colour value (see getHex()) as [red, green, blue, alpha] with the channels 0-255 and the alpha 0-1.
+     * Null if the value cannot be read.
+     *
+     * @return array{0: int, 1: int, 2: int, 3: float}|null
+     */
+    private static function getRgba(?string $value): ?array
     {
         $color = strtolower(trim((string) $value));
         $hex = ltrim(static::$arrHtmlColors[$color] ?? $color, '#');
 
-        if (!preg_match('/^(?:[a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})$/', $hex)) {
+        if (preg_match('/^(?:[a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})$/', $hex)) {
+            if (\strlen($hex) <= 4) {
+                $hex = implode('', array_map(static fn (string $c): string => $c.$c, str_split($hex)));
+            }
+
+            $channels = array_map('hexdec', str_split($hex, 2));
+
+            return [$channels[0], $channels[1], $channels[2], isset($channels[3]) ? $channels[3] / 255 : 1.0];
+        }
+
+        // rgb()/rgba() and hsl()/hsla(), comma or space separated, alpha after "," or "/"
+        if (!preg_match('/^(rgb|hsl)a?\((.*)\)$/', $color, $matches)) {
             return null;
         }
 
-        if (\strlen($hex) <= 4) {
-            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+        $args = preg_split('/\s*[,\/]\s*|\s+/', trim($matches[2]));
+
+        if (\count($args) < 3 || \count($args) > 4) {
+            return null;
         }
 
-        return '#'.substr($hex, 0, 6);
+        $values = [];
+
+        foreach ($args as $i => $arg) {
+            // hue in degrees (with or without "deg"), the other values as number or percentage
+            $pattern = 0 === $i && 'hsl' === $matches[1] ? '/^(-?\d*\.?\d+)(deg)?$/' : '/^(\d*\.?\d+)(%?)$/';
+
+            if (!preg_match($pattern, $arg, $value)) {
+                return null;
+            }
+
+            $values[] = [(float) $value[1], '%' === ($value[2] ?? '')];
+        }
+
+        $alpha = isset($values[3]) ? min(1.0, $values[3][1] ? $values[3][0] / 100 : $values[3][0]) : 1.0;
+
+        if ('rgb' === $matches[1]) {
+            $channels = array_map(
+                static fn (array $v): float => min(255, $v[1] ? $v[0] * 2.55 : $v[0]),
+                \array_slice($values, 0, 3),
+            );
+        } else {
+            $channels = static::hslToRgb($values[0][0], min(100, $values[1][0]) / 100, min(100, $values[2][0]) / 100);
+        }
+
+        return [...array_map(static fn (float $c): int => (int) round($c), $channels), $alpha];
+    }
+
+    /**
+     * HSL (hue in degrees, saturation and lightness 0-1) as [red, green, blue] 0-255.
+     *
+     * @return array{0: float, 1: float, 2: float}
+     */
+    private static function hslToRgb(float $hue, float $saturation, float $lightness): array
+    {
+        $hue = fmod(fmod($hue, 360) + 360, 360);
+        $chroma = (1 - abs(2 * $lightness - 1)) * $saturation;
+        $x = $chroma * (1 - abs(fmod($hue / 60, 2) - 1));
+        $m = $lightness - $chroma / 2;
+
+        [$r, $g, $b] = match (intdiv((int) $hue, 60)) {
+            0 => [$chroma, $x, 0],
+            1 => [$x, $chroma, 0],
+            2 => [0, $chroma, $x],
+            3 => [0, $x, $chroma],
+            4 => [$x, 0, $chroma],
+            default => [$chroma, 0, $x],
+        };
+
+        return [($r + $m) * 255, ($g + $m) * 255, ($b + $m) * 255];
     }
 
     /**
@@ -207,24 +283,17 @@ class ColorHelper
     }
 
     /**
-     * Opacity of a colour value (see getHex(): the alpha of a hex value with 4 or 8 digits) in percent,
-     * rounded - the scale of the opacity fields of the colour schemes, which are written as
+     * Opacity of a colour value (see getHex(): the alpha of a hex value with 4 or 8 digits or of rgba()) in
+     * percent, rounded - the scale of the opacity fields of the colour schemes, which are written as
      * change-color($color, $alpha: …). 100 without alpha, null if the value cannot be read.
      */
     public static function getOpacity(?string $value): ?int
     {
-        if (null === static::getHex($value)) {
+        if (null === ($rgba = static::getRgba($value))) {
             return null;
         }
 
-        $color = strtolower(trim((string) $value));
-        $hex = ltrim(static::$arrHtmlColors[$color] ?? $color, '#');
-
-        return match (\strlen($hex)) {
-            4 => (int) round(hexdec($hex[3].$hex[3]) / 255 * 100),
-            8 => (int) round(hexdec(substr($hex, 6, 2)) / 255 * 100),
-            default => 100,
-        };
+        return (int) round($rgba[3] * 100);
     }
 
     /**
