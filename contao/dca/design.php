@@ -222,7 +222,7 @@ $GLOBALS['TL_DCA']['headline']['fields'] = [
         'options' => &$GLOBALS['design']['toplineClass'],
         'reference' => &$GLOBALS['TL_LANG']['design']['headlineClass']['options'],
         'eval' => ['includeBlankOption' => true, 'tl_class' => 'w50'],
-        'sql' => ['name' => 'toplineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'customSchemaOptions' => ['collation' => 'ascii_bin']]
+        'sql' => ['name' => 'toplineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'platformOptions' => ['collation' => 'ascii_bin']]
     ],
     'headlineClass' => [
         'label' => &$GLOBALS['TL_LANG']['design']['headlineClass'],
@@ -230,7 +230,7 @@ $GLOBALS['TL_DCA']['headline']['fields'] = [
         'options' => &$GLOBALS['design']['headlineClass'],
         'reference' => &$GLOBALS['TL_LANG']['design']['headlineClass']['options'],
         'eval' => ['includeBlankOption' => true, 'tl_class' => 'w50'],
-        'sql' => ['name' => 'headlineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'customSchemaOptions' => ['collation' => 'ascii_bin']]
+        'sql' => ['name' => 'headlineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'platformOptions' => ['collation' => 'ascii_bin']]
     ],
     'subline' => [
         'label' => &$GLOBALS['TL_LANG']['design']['subline'],
@@ -247,6 +247,6 @@ $GLOBALS['TL_DCA']['headline']['fields'] = [
         'options' => &$GLOBALS['design']['sublineClass'],
         'reference' => &$GLOBALS['TL_LANG']['design']['headlineClass']['options'],
         'eval' => ['includeBlankOption' => true, 'tl_class' => 'w50'],
-        'sql' => ['name' => 'sublineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'customSchemaOptions' => ['collation' => 'ascii_bin']]
+        'sql' => ['name' => 'sublineClass', 'type' => 'string', 'default' => '', 'length' => 64, 'platformOptions' => ['collation' => 'ascii_bin']]
     ]
 ];
