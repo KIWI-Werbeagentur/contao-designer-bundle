@@ -50,7 +50,10 @@
                 {% deprecated 'The "main_class" variable is deprecated, use "content_main_attributes" instead.' package='kiwi/contao-designer' version='1.1.19' %}
             {% endif %}
             <div {{ content_main_attributes|default }}>
-                {% if headline.text %}
+                {% if headline.text
+                    or getHeadlineLine(data, 'topline')
+                    or getHeadlineLine(data, 'subline')
+                %}
                     {{ headline_block|raw }}
                 {% endif %}
 

@@ -27,7 +27,10 @@
             {% endif %}
         {% endblock topline %}
 
-        {{ parent() }}
+        {# Topline/subline without headline text: no empty headline tag #}
+        {% if (headline|default(_context)).text|default is not empty %}
+            {{ parent() }}
+        {% endif %}
 
         {% block subline %}
             {% set subline_line = getHeadlineLine(data|default({}), 'subline') %}
