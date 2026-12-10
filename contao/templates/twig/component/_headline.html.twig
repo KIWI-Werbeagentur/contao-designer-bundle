@@ -4,7 +4,10 @@
     {% block topline %}
         {% if data.topline ?? false %}<p class="main__topline topline">{{ data.topline }}</p>{% endif %}
     {% endblock topline %}
-    {{ parent() }}
+    {# Topline/subline without headline text: no empty headline tag #}
+    {% if (headline|default(_context)).text|default is not empty %}
+        {{ parent() }}
+    {% endif %}
     {% block subline %}
         {% if data.subline ?? false %}<p class="main__subline subline">{{ data.subline }}</p>{% endif %}
     {% endblock subline %}
